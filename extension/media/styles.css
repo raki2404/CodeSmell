@@ -1,0 +1,103 @@
+body {
+    font-family: Helvetica, sans-serif;
+    background-color: #1e1e1e; /* Match VSCode dark theme */
+    padding: 10px;
+}
+  
+h2 {
+    color: #007acc;
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+label[for="smelltype"], 
+p {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    margin: 8px 0 4px;
+    color: white;
+}
+
+#smelltype {
+    width: 100%;
+    padding: 8px;
+    margin: 5px 0 12px;
+    font-size: 14px;
+    background-color: #007acc;
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+    text-align: center;
+}
+
+#smelltype option {
+    background-color: #005f9e;
+}
+
+#smelltype:hover {
+    background-color: #005f9e;
+}
+  
+button, .navigate-btn {
+    width: 100%;
+    padding: 8px;
+    margin-top: 8px;
+    font-size: 13px;
+    background-color: #007acc;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+  
+button:hover, .navigate-btn:hover {
+    background-color: #005f9e;
+    transform: scale(1.02);
+}
+
+hr.horizontal {
+    border: 0;
+    border-top: 1px solid #007acc2a;
+    margin: 16px 0;
+}
+
+#summary {
+    font-size: 14px;
+    margin-bottom: 12px;
+    font-weight: 500;
+    color: #dcdcdc;
+}
+  
+.result-item {
+    padding: 10px;
+    margin-bottom: 12px;
+    background-color: #2d2d2d;
+    border: 1px solid #007acc;
+    border-radius: 6px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+  
+.result-item p {
+    font-size: 13px;
+    margin: 4px 0;
+    color: #f0f0f0;
+    line-height: 1.4;
+}
+
+.result-item p strong {
+    color: #4fc3f7; /* highlight labels like Class/Smell */
+}
+
+.result-item p em {
+    color: #a5d6a7; /* green-ish tone for suggestions */
+    font-style: italic;
+}
+
+.result-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px #007acc2a;
+    background-color: #333333;
+}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src vscode-resource: 'unsafe-inline'; script-src 'nonce-{{nonce}}';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="{{styleUri}}">
+    <title>CodeSmell</title>
+</head>
+
+<body>
+    <h2>Welcome to CodeSmell</h2>
+    <label for="smelltype">Select Code Smell:</label>
+    <select id="smelltype">
+        <option selected value="featureenvy">Feature Envy</option>
+        <option value="godclass">God Class</option>
+        <option value="longmethod">Long Method</option>
+        <option value="longparameter">Long Parameter</option>
+        <option value="refusedbequest">Refused Bequest</option>
+        <option value="shotgunsurgery">Shotgun Surgery</option>
+    </select>
+
+    <hr class="horizontal">
+    <p>Click to start your analysis.</p>
+    <button id="analyseProject">Analyse Project</button>
+    <hr class="horizontal">
+    <button id="downloadReport" style="display: none; margin-bottom: 1em;">Download Report</button>
+
+    <div id="summary"></div>
+    <div id="results" class="list-view" style="margin-top: 1em;"></div>
+
+    <script nonce="{{nonce}}">
+        const vscode = acquireVsCodeApi();
+
+        document.getElementById('analyseProject').addEventListener('click', () => {
+            document.getElementById('summary').innerHTML = "";
+            document.getElementById('results').innerHTML = "";
+            document.getElementById('downloadReport').style.display = 'none'; // hide until results
+            const selectedSmell = document.getElementById('smelltype').value;
+            vscode.postMessage({ 
+                command: 'analyseProject',
+                smelltype: selectedSmell,
+            });
+        });
+
+        window.addEventListener('message', event => {
+            const message = event.data;
+            if (message.type === 'analysisResult') {
+                displayResults(message.data);
+
+                // store results for report download
+                window.lastAnalysisResults = message.data;
+
+                // show download button only if results exist
+                const downloadBtn = document.getElementById('downloadReport');
+                if (message.data && message.data.length > 0) {
+                    downloadBtn.style.display = 'block';
+                } else {
+                    downloadBtn.style.display = 'none';
+                }
+            }
+        });
+
+        document.getElementById('downloadReport').addEventListener('click', () => {
+            vscode.postMessage({
+                command: 'downloadReport'
+            });
+        });
+        function displayResults(data) {
+            const summaryElem = document.getElementById('summary');
+            const resultsContainer = document.getElementById('results');
+            resultsContainer.innerHTML = '';
+
+            if (data && data.length > 0) {
+                summaryElem.innerHTML = `${data.length} Classes found`;
+                data.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'result-item';
+
+                    card.innerHTML = `
+                        <p><strong>Class:</strong> 
+                            <a href="#" class="navigate-link">${item.class}</a>
+                        </p>
+                        <p><strong>Smell:</strong> ${item.smell}</p>
+                    `;
+
+                    // 🔹 Navigate AND show suggestion panel together
+                    card.querySelector('.navigate-link').addEventListener('click', (e) => {
+                        e.preventDefault();
+                        vscode.postMessage({
+                            command: 'navigateAndSuggest',
+                            data: { file: item.file, class: item.class, suggestion: item.suggestion }
+                        });
+                    });
+
+                    resultsContainer.appendChild(card);
+                });
+            } else {
+                summaryElem.innerHTML = `No Code Smell 💙`;
+            }
+        }
+    </script>
+</body>
+</html>
